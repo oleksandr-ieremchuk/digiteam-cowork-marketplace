@@ -190,7 +190,7 @@ Expected: `named exit=1`, `deny exit=1` (prints only file names, never the match
 
 **Interfaces:** Consumes the Task 3 tree. Produces an installed `tender-portal@digiteam` that Task 5 uses.
 
-- [ ] **Step 1:** `claude plugin marketplace add "$(pwd)"`. Expected: marketplace `digiteam` added from a directory (`digiteam` is not in `known_marketplaces.json` today).
+- [x] **Step 1:** `claude plugin marketplace add "$(pwd)"`. Expected: marketplace `digiteam` added from a directory (`digiteam` is not in `known_marketplaces.json` today).
 - [ ] **Step 2: The user** opens an interactive `claude`, runs `/plugin install tender-portal@digiteam`, and types the URL and key **into the dialog**. Expected: the key field is masked.
 - [ ] **Step 3: Check the server.** Run `claude mcp list`. Expected: a `plugin:tender-portal:tender-portal` line shows connected, alongside (and separate from) the hand-wired `digiteam-tenders` line.
 - [ ] **Step 4: Prove the tools come from the plugin.** Run `claude -p "List the tool names you have that start with mcp__plugin_tender-portal_tender-portal__" --allowedTools "mcp__plugin_tender-portal_tender-portal__get_schema"`. Expected: the ten spec tools appear under that prefix.
