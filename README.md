@@ -1,10 +1,11 @@
 # DigiTeam plugin marketplace
 
-Two Claude plugins, one delivery process. Cowork orchestrates a feature across
-repositories and decides the gates; Claude Code does everything that touches
-code and git inside a single repo. The two sides talk only through two
-copy-paste chat blocks — a **HandOff** (Cowork → Code) and a **Report**
-(Code → Cowork).
+Three Claude plugins. Two of them form one delivery process: Cowork
+orchestrates a feature across repositories and decides the gates; Claude Code
+does everything that touches code and git inside a single repo. The two sides
+talk only through two copy-paste chat blocks — a **HandOff** (Cowork → Code)
+and a **Report** (Code → Cowork). The third, `tender-portal`, connects either
+product to a tender portal's MCP server.
 
 ```
 Cowork                                  Claude Code
@@ -24,6 +25,7 @@ delivery-orchestrator                   delivery-executor
 |---|---|---|---|
 | `delivery-orchestrator` | Cowork | `orchestrating-delivery` | Locates a feature's phase across all its repos, runs the review gates, emits HandOffs, runs cross-repo integration verification, authors architecture docs. Never touches git. |
 | `delivery-executor` | Claude Code | `executing-delivery-handoff` | Consumes a pasted HandOff, verifies repo + plan stage against the requested phase, runs exactly that phase, keeps the plan-stage folders truthful with `git mv`, prints the Report. |
+| `tender-portal` | Claude Code and Cowork | `working-with-tender-portal` | Connects to a tender portal's remote MCP server with your own URL and access key (asked at install, key kept in the credential store), and teaches the agent the portal's tool workflow. See [its README](plugins/tender-portal/README.md). |
 
 ## Connect to Cowork
 
@@ -34,6 +36,10 @@ delivery-orchestrator                   delivery-executor
 The `orchestrating-delivery` skill then triggers on phrases like "where are we
 on this feature", "hand this off to Code", "the plan is ready", "approve
 deploy", "run integration verification".
+
+To use the tender portal connector in Cowork, install **`tender-portal`** too;
+whether Cowork connects it directly or needs a custom connector is stated in
+[its README](plugins/tender-portal/README.md).
 
 Cowork caches plugin contents: after a new version is pushed here, uninstall and
 reinstall the plugin (or remove and re-add the marketplace) to pick it up.
@@ -50,6 +56,14 @@ Or from a shell:
 ```bash
 claude plugin marketplace add oleksandr-ieremchuk/digiteam-cowork-marketplace
 claude plugin install delivery-executor@digiteam
+```
+
+For the tender portal connector, install it from inside Claude Code so the
+dialog can ask for the portal URL and access key (the shell command does not
+prompt):
+
+```
+/plugin install tender-portal@digiteam
 ```
 
 Every Delivery HandOff Cowork produces begins with the line
@@ -139,9 +153,10 @@ and the affected plugin entries) and in each changed
 `plugins/*/.claude-plugin/plugin.json`, keeping the two in agreement; then tag
 the repo `vX.Y.Z` and push the tag.
 
-`v0.1.1` is the first bump after the initial release. Both plugins move
-together even when only one of them changed, so all five `version`
-occurrences change on every release.
+`v0.1.1` is the first bump after the initial release. All plugins move
+together even when only one of them changed. Since `v0.1.3`, which added
+`tender-portal`, that means all seven `version` occurrences change on every
+release.
 
 ## License
 

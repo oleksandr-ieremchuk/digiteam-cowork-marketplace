@@ -156,12 +156,12 @@ EOF
 
 **Interfaces:** Consumes Task 2's plugin name, description and keywords. Produces the release state that Task 4 installs.
 
-- [ ] **Step 1: Before state.** Run `grep -rn '"version"' .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json`. Expected: six lines at `0.1.2` and one at `0.1.3` (the new plugin).
-- [ ] **Step 2:** Add the entry `{name: "tender-portal", source: "./plugins/tender-portal", description: <same text as plugin.json>, version: "0.1.3", category: "productivity", keywords: <same>}`. Set the other three versions to `0.1.3`. Broaden `metadata.description` to "DigiTeam plugins for Claude Cowork and Claude Code — multi-repo feature delivery and a tender portal connector."
-- [ ] **Step 3: Root README.** Change the intro from "Two Claude plugins" to cover three, keeping the delivery diagram as is. Add a table row: `tender-portal` | Claude Code and Cowork | `working-with-tender-portal` | connects to a tender portal's MCP server with your URL and key, and teaches the tool workflow. Add `/plugin install tender-portal@digiteam` under "Connect to Claude Code". Under "Connect to Cowork", add one line pointing to the plugin README for connector status. In "Versioning", change "all five `version` occurrences" to "all seven", and say that `v0.1.3` added the third plugin.
-- [ ] **Step 4: After state.** Run `grep -rc '"version": "0.1.3"' .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json`. Expected: `marketplace.json:4` and each `plugin.json:1`. Then `grep -rn '0\.1\.2' .claude-plugin plugins/*/.claude-plugin ; echo "stale exit=$?"`. Expected: `stale exit=1`.
-- [ ] **Step 5: Validate all three plugins and the marketplace.** Loop over `. plugins/delivery-orchestrator plugins/delivery-executor plugins/tender-portal`, running `claude plugin validate --strict "$p"`. Expected: every exit is 0, and no `⚠` appears outside "Plugin directory checks".
-- [ ] **Step 6: Generic-wording check** (AC1, extended). Every part must print nothing and exit 1, and no term is ever echoed:
+- [x] **Step 1: Before state.** Run `grep -rn '"version"' .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json`. Expected: five lines at `0.1.2` (three in `marketplace.json`, one per existing `plugin.json`) and one at `0.1.3` (the new plugin).
+- [x] **Step 2:** Add the entry `{name: "tender-portal", source: "./plugins/tender-portal", description: <same text as plugin.json>, version: "0.1.3", category: "productivity", keywords: <same>}`. Set the other three versions to `0.1.3`. Broaden `metadata.description` to "DigiTeam plugins for Claude Cowork and Claude Code — multi-repo feature delivery and a tender portal connector."
+- [x] **Step 3: Root README.** Change the intro from "Two Claude plugins" to cover three, keeping the delivery diagram as is. Add a table row: `tender-portal` | Claude Code and Cowork | `working-with-tender-portal` | connects to a tender portal's MCP server with your URL and key, and teaches the tool workflow. Add `/plugin install tender-portal@digiteam` under "Connect to Claude Code". Under "Connect to Cowork", add one line pointing to the plugin README for connector status. In "Versioning", change "all five `version` occurrences" to "all seven", and say that `v0.1.3` added the third plugin.
+- [x] **Step 4: After state.** Run `grep -rc '"version": "0.1.3"' .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json`. Expected: `marketplace.json:4` and each `plugin.json:1`. Then `grep -rn '0\.1\.2' .claude-plugin plugins/*/.claude-plugin ; echo "stale exit=$?"`. Expected: `stale exit=1`.
+- [x] **Step 5: Validate all three plugins and the marketplace.** Loop over `. plugins/delivery-orchestrator plugins/delivery-executor plugins/tender-portal`, running `claude plugin validate --strict "$p"`. Expected: every exit is 0, and no `⚠` appears outside "Plugin directory checks".
+- [x] **Step 6: Generic-wording check** (AC1, extended). Every part must print nothing and exit 1, and no term is ever echoed:
 
 ```bash
 grep -rinE "chatrevenue|sasha" plugins/ ; echo "named exit=$?"
@@ -184,7 +184,7 @@ git ls-files | grep -F public-denylist ; echo "denylist-untracked exit=$?"
 ```
 
 Expected: `named exit=1`, `deny exit=1` (prints only file names, never the matched term; Python because Git Bash grep 3.0 aborts on `-iF -f`), `url exit=1` (the plugin carries no URL other than the repo's own), `denylist-untracked exit=1`. A hit means: fix the wording, then re-run.
-- [ ] **Step 7:** Commit `chore(release): tender-portal in marketplace and README; bump to 0.1.3`.
+- [x] **Step 7:** Commit `chore(release): tender-portal in marketplace and README; bump to 0.1.3`.
 
 ### Task 4: Claude Code install from the working tree (AC2) — needs the user
 
