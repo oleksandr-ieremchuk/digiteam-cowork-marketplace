@@ -1,8 +1,8 @@
 ---
 name: executing-delivery-handoff
 description: >
-  Use in Claude Code when the user pastes a "Delivery HandOff — <slug> — repo:
-  <name>" block from Cowork — normally as the argument of this skill's own slash
+  Use in Claude Code when the user pastes a "Delivery HandOff — {slug} — repo:
+  {name}" block from Cowork — normally as the argument of this skill's own slash
   command, /delivery-executor:executing-delivery-handoff, which is the block's
   first line — or says "run this handoff", "here's the handoff",
   "execute the delivery handoff", "print the delivery report", "move the plan to
