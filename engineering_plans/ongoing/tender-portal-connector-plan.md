@@ -83,9 +83,9 @@ The HandOff asked for these to be checked before planning. "Docs" means code.cla
 
 **Interfaces:** Produces the branch, a CLI ≥ 2.1.346 on `PATH`, and the denylist file that Task 3's check reads.
 
-- [ ] **Step 1:** `git switch main && git pull --ff-only && git switch -c feat/tender-portal-connector`, then `git mv engineering_plans/drafts/tender-portal-connector-plan.md engineering_plans/ongoing/` and commit that move on its own: `plan(tender-portal-connector): drafts → ongoing`.
-- [ ] **Step 2: Upgrade the CLI.** This changes the machine, so ask the user first. Run `npm i -g @anthropic-ai/claude-code@latest`, then `claude --version`. Expected: ≥ 2.1.346. If the user declines, prefix every `claude plugin validate` in this plan with `npx -y @anthropic-ai/claude-code@latest`, and report it as a deviation. The interactive installs in Tasks 4 and 6 still need a current `claude`.
-- [ ] **Step 3: Seed the denylist.** Write the portal hostname into the file without printing it:
+- [x] **Step 1:** `git switch main && git pull --ff-only && git switch -c feat/tender-portal-connector`, then `git mv engineering_plans/drafts/tender-portal-connector-plan.md engineering_plans/ongoing/` and commit that move on its own: `plan(tender-portal-connector): drafts → ongoing`.
+- [x] **Step 2: Upgrade the CLI.** This changes the machine, so ask the user first. Run `npm i -g @anthropic-ai/claude-code@latest`, then `claude --version`. Expected: ≥ 2.1.346. If the user declines, prefix every `claude plugin validate` in this plan with `npx -y @anthropic-ai/claude-code@latest`, and report it as a deviation. The interactive installs in Tasks 4 and 6 still need a current `claude`.
+- [x] **Step 3: Seed the denylist.** Write the portal hostname into the file without printing it:
 
 ```bash
 mkdir -p ~/.config/digiteam
@@ -109,7 +109,7 @@ Then ask the user to append, one per line, the company, customer, partner and pe
 
 **Interfaces:** Produces the plugin `tender-portal`, server `tender-portal`, skill `working-with-tender-portal`, and options `portal_url` / `access_key`, which Tasks 3–7 use.
 
-- [ ] **Step 1: Write the content check first** (`$S` = scratchpad). It must fail now because the files are absent:
+- [x] **Step 1: Write the content check first** (`$S` = scratchpad). It must fail now because the files are absent:
 
 ```bash
 python - <<'EOF'
@@ -136,9 +136,9 @@ print('content check OK')
 EOF
 ```
 
-- [ ] **Step 2: Write `plugin.json`.** Use `name`, `version: "0.1.3"`, `description` (one sentence: connects Claude to a tender portal's MCP server and teaches its tool workflow), `author`, `repository`, `license`, `keywords` (`["mcp", "tenders", "connector", "portal", "procurement"]`), and the two `userConfig` options with `title`/`description`. The `portal_url` description reads: "Full MCP endpoint URL of your tender portal, exactly as the portal shows it (https)". The `access_key` description reads: "The portal's access key. Stored in Claude Code's credential store; never paste it into a chat".
-- [ ] **Step 3: Write `.mcp.json`** exactly as the Step 1 assertion pins.
-- [ ] **Step 4: Write `SKILL.md`.** Frontmatter: `name: working-with-tender-portal`, and a `description` that triggers on reading or writing tenders, cases, assessments, awards, or tender documents in the portal, and on the portal's tool names. The body is generic wording only (D1), with one short section per D3 rule, in this order:
+- [x] **Step 2: Write `plugin.json`.** Use `name`, `version: "0.1.3"`, `description` (one sentence: connects Claude to a tender portal's MCP server and teaches its tool workflow), `author`, `repository`, `license`, `keywords` (`["mcp", "tenders", "connector", "portal", "procurement"]`), and the two `userConfig` options with `title`/`description`. The `portal_url` description reads: "Full MCP endpoint URL of your tender portal, exactly as the portal shows it (https)". The `access_key` description reads: "The portal's access key. Stored in Claude Code's credential store; never paste it into a chat".
+- [x] **Step 3: Write `.mcp.json`** exactly as the Step 1 assertion pins.
+- [x] **Step 4: Write `SKILL.md`.** Frontmatter: `name: working-with-tender-portal`, and a `description` that triggers on reading or writing tenders, cases, assessments, awards, or tender documents in the portal, and on the portal's tool names. The body is generic wording only (D1), with one short section per D3 rule, in this order:
   1. call `get_schema` first and write in that format;
   2. `writer` on every write, `<surface>:<agent>`, with the pattern and an example such as `claude-code:bid-review`;
   3. look up before creating (`list_tenders` / `get_tender`), then `upsert_tender`;
@@ -146,9 +146,9 @@ EOF
   5. read long documents in pages with `read_case_text`; use `get_file_link` for a download link;
   6. `save_assessment` / `set_award` also carry `writer`;
   7. errors are `{error: {code, message}}`. On `UNAUTHORIZED`, tell the user to run `/plugin configure tender-portal@digiteam` (in Cowork: re-enter the key in the connector), and **never** ask for, paste or store the key.
-- [ ] **Step 5: Write `README.md`.** Cover: what the plugin is; the install line `/plugin install tender-portal@digiteam` (the validator looks for it, F7); that the dialog asks for URL and key and the key goes to the credential store; `/plugin configure tender-portal@digiteam` to change them; a note that a previously hand-added server for the same portal can be removed afterwards (`claude mcp remove <name>`); a **Cowork** section written from F9/F10 as "Cowork result: pending verification in the release check; documented path: …", which Task 7 replaces with the observed result; a Privacy line saying requests go only to the URL you configure.
-- [ ] **Step 6:** Re-run the Step 1 check → `content check OK`. Run `claude plugin validate --strict plugins/tender-portal`. Expected: exit 0, no `⚠` above "Plugin directory checks", and `Provides:` lists `mcpServers: tender-portal http ${user_config.portal_url}` and `skills: tender-portal:working-with-tender-portal`.
-- [ ] **Step 7:** Commit `feat(tender-portal): plugin with userConfig MCP server and usage skill`.
+- [x] **Step 5: Write `README.md`.** Cover: what the plugin is; the install line `/plugin install tender-portal@digiteam` (the validator looks for it, F7); that the dialog asks for URL and key and the key goes to the credential store; `/plugin configure tender-portal@digiteam` to change them; a note that a previously hand-added server for the same portal can be removed afterwards (`claude mcp remove <name>`); a **Cowork** section written from F9/F10 as "Cowork result: pending verification in the release check; documented path: …", which Task 7 replaces with the observed result; a Privacy line saying requests go only to the URL you configure.
+- [x] **Step 6:** Re-run the Step 1 check → `content check OK`. Run `claude plugin validate --strict plugins/tender-portal`. Expected: exit 0, no `⚠` above "Plugin directory checks", and `Provides:` lists `mcpServers: tender-portal http ${user_config.portal_url}` and `skills: tender-portal:working-with-tender-portal`.
+- [x] **Step 7:** Commit `feat(tender-portal): plugin with userConfig MCP server and usage skill`.
 
 ### Task 3: Marketplace entry, version 0.1.3, root README, generic-wording check
 
@@ -166,14 +166,24 @@ EOF
 ```bash
 grep -rinE "chatrevenue|sasha" plugins/ ; echo "named exit=$?"
 DENY=~/.config/digiteam/public-denylist.txt
-test -s "$DENY" && { grep -rilFf "$DENY" plugins/ README.md .claude-plugin/ \
-  design_docs/tender-portal-connector-design.md engineering_plans/*/tender-portal-connector-plan.md ; echo "deny exit=$?"; }
+python - plugins README.md .claude-plugin design_docs/tender-portal-connector-design.md \
+  "engineering_plans/*/tender-portal-connector-plan.md" <<'PY' ; echo "deny exit=$?"
+import os, sys, glob
+terms = [t.strip().lower() for t in open(os.path.expanduser('~/.config/digiteam/public-denylist.txt'), encoding='utf-8') if t.strip()]
+assert terms, 'denylist empty'
+files = []
+for p in sys.argv[1:]:
+    files += [f for f in glob.glob(p + '/**', recursive=True) if os.path.isfile(f)] if os.path.isdir(p) else glob.glob(p)
+hits = [f for f in files if any(t in open(f, encoding='utf-8', errors='ignore').read().lower() for t in terms)]
+print(*hits, sep='\n') if hits else None
+sys.exit(0 if hits else 1)
+PY
 grep -rnoE 'https?://[^ )"'"'"'>`]+' plugins/tender-portal/ \
   | grep -vE 'https?://github\.com/oleksandr-ieremchuk/digiteam-cowork-marketplace' ; echo "url exit=$?"
-git ls-files --error-unmatch ~/.config/digiteam/public-denylist.txt 2>/dev/null ; echo "denylist-untracked exit=$?"
+git ls-files | grep -F public-denylist ; echo "denylist-untracked exit=$?"
 ```
 
-Expected: `named exit=1`, `deny exit=1` (`-l` prints only file names, never the matched term), `url exit=1` (the plugin carries no URL other than the repo's own), `denylist-untracked exit=1`. A hit means: fix the wording, then re-run.
+Expected: `named exit=1`, `deny exit=1` (prints only file names, never the matched term; Python because Git Bash grep 3.0 aborts on `-iF -f`), `url exit=1` (the plugin carries no URL other than the repo's own), `denylist-untracked exit=1`. A hit means: fix the wording, then re-run.
 - [ ] **Step 7:** Commit `chore(release): tender-portal in marketplace and README; bump to 0.1.3`.
 
 ### Task 4: Claude Code install from the working tree (AC2) — needs the user

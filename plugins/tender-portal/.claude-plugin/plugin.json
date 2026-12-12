@@ -1,0 +1,24 @@
+{
+  "name": "tender-portal",
+  "version": "0.1.3",
+  "description": "Connects Claude Code and Cowork to a tender portal's remote MCP server with your own URL and access key, and teaches the agent the portal's tool workflow.",
+  "author": { "name": "Oleksandr Ieremchuk" },
+  "repository": "https://github.com/oleksandr-ieremchuk/digiteam-cowork-marketplace",
+  "license": "MIT",
+  "keywords": ["mcp", "tenders", "connector", "portal", "procurement"],
+  "userConfig": {
+    "portal_url": {
+      "type": "string",
+      "title": "Portal MCP URL",
+      "description": "Full MCP endpoint URL of your tender portal, exactly as the portal shows it (https)",
+      "required": true
+    },
+    "access_key": {
+      "type": "string",
+      "title": "Portal access key",
+      "description": "The portal's access key. Stored in Claude Code's credential store; never paste it into a chat",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}
