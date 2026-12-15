@@ -36,7 +36,12 @@
 
 ## Review Focus
 
-1. **Wrong environment.** `whoami` says stage while the user means production, or the reverse. Expect the skill to stop before any other call and say which environment it sees. Pinned in the Task 2 content check ("stop"), and live in Task 4 Step 5 and Task 6 Step 1.
+1. **Wrong or unstated environment.** Three cases:
+   - The user named an environment and `whoami` shows another: the skill stops before any other call and says what it shows.
+   - The user named none and `whoami` shows production: it continues and names the environment in the answer. An unattended run, such as a scheduled task that saves assessments, has no one to confirm and must not stall on production.
+   - The user named none and `whoami` shows stage or a test environment: it stops and asks.
+
+   All three are pinned in the Task 2 content check, and checked live, read-only, in Task 4 Step 5 and Task 6 Steps 1–2.
 2. **`NOT_FOUND` read as "does not exist".** `get_tender` returns `NOT_FOUND` for a tender the person cannot see, and the agent then creates a duplicate. Expect the skill to say that `NOT_FOUND` may mean "outside your access", and that the agent asks the user before creating. Pinned in the Task 2 content check.
 3. **Stale key-based install.** A machine that installed `tender-portal` from `main` before this change still has `pluginConfigs` and a stored key. Expect the update to load with no dialog, and the stale config to be gone after uninstall and reinstall. Pinned in Task 1 Step 3 and Task 5 Step 2. The README tells users to reinstall.
 4. **Two connections to the same portal.** A hand-added MCP server with the same URL as the sign-in connector. Expect the README's duplicate-URL note to tell the user to remove the hand-added one. Pinned in the Task 2 README check.
@@ -115,7 +120,9 @@ tools = ['whoami', 'get_schema', 'upsert_tender', 'get_tender', 'list_tenders', 
 for t in tools + ['writer', 'upload_id', 'next_offset', 'NOT_FOUND', 'FORBIDDEN', 'reconnect', 'optional']:
     assert t in sk, t
 assert body.index('whoami') < body.index('get_schema'), 'whoami must come first'
-assert re.search(r'environment', body) and re.search(r'\bstop\b', body, re.I)
+assert re.search(r'named an environment[^\n]*another[^\n]*\*\*stop\*\*', body), 'case 1: named, differs -> stop'
+assert re.search(r'named no environment[^\n]*production[^\n]*continue[^\n]*name the environment', body), 'case 2: none, production -> continue + name it'
+assert re.search(r'named no environment[^\n]*(stage|test)[^\n]*\*\*stop\*\*[^\n]*ask', body), 'case 3: none, stage/test -> stop and ask'
 assert r'^[a-z][a-z0-9-]*:[a-z0-9][a-z0-9._-]*$' in sk
 assert re.search(r'NOT_FOUND[^\n]*(access|see)', body), 'NOT_FOUND must say: maybe outside your access'
 for bad in [r'access key', r'/plugin configure', r'Bearer', r'user_config', r'portal_url',
@@ -139,7 +146,10 @@ Run `python "$SCRATCH/sso_check.py"`. Expected: `AssertionError: .mcp.json prese
 - [ ] **Step 3: Rewrite `SKILL.md`.** Keep the sections that still hold (format first, look before you create, documents, pages, assessments/awards) and change the following.
   - **Frontmatter `description`:** triggers on the portal's tool names (including `whoami`) and on reading or writing tenders, documents, assessments or awards. Covers "check the signed-in account first". No "access key".
   - **Intro:** the tools come from the portal's own connector, which each person signs in to with their own account. Remove "this plugin's `tender-portal` MCP server".
-  - **New §1 "Check who and where you are":** call `whoami` before any other portal tool. Confirm the account and the environment (stage or production) are the ones the user means. If the environment differs from what the user intends, or the user has not said and the task writes, **stop** and tell the user what `whoami` shows. Do not call other tools until they confirm.
+  - **New §1 "Check who and where you are":** call `whoami` before any other portal tool. Confirm the account and the environment (stage or production) are the ones the user means. Then apply exactly these three cases, one line each, worded so the Step 1 check matches:
+    - the user **named an environment** and `whoami` shows another → **stop** and say what it shows;
+    - the user **named no environment** and `whoami` shows production → continue, and name the environment in the answer (unattended runs must not stall);
+    - the user **named no environment** and `whoami` shows stage or a test environment → **stop** and ask.
   - **Writer:** `writer` is **optional**. It is an agent label for the change log, of the form `<surface>:<agent>`, matching the pattern above, for example `claude-code:bid-review`. The person's identity comes from the sign-in, so never put a person's name or email in it.
   - **Look before you create:** add that `NOT_FOUND` can mean the tender is outside what you may see. Before you create one with the same id, ask the user.
   - **Errors and access** (replaces "Errors and the access key"):
@@ -209,14 +219,19 @@ Expected: all four `exit=1`. On a hit, fix the wording and re-run.
 - [ ] **Step 2:** Run `claude plugin list`. Expected: `tender-portal@digiteam` at `0.1.3`, enabled. Run `claude mcp list`. Expected: **no** `plugin:tender-portal:*` line.
 - [ ] **Step 3:** Re-run the Task 1 Step 3 script. Expected: `present: False` (no `pluginConfigs` for a plugin without `userConfig`).
 - [ ] **Step 4: The user** opens an interactive `claude` and runs `/plugin install tender-portal@digiteam`, or `/plugin` → the installed entry. Expected: no configuration dialog, and `/tender-portal:working-with-tender-portal` is offered. The user records "no dialog: yes/no".
-- [ ] **Step 5: `whoami` first (read-only).** Take the connector's `whoami` tool name from `claude -p "x" --output-format stream-json --verbose` (the `init` event's `tools`: the `…__whoami` of the server that also exposes `…__get_schema` and `…__upsert_tender`; other connectors may have their own `whoami`). Then run:
+- [ ] **Step 5: `whoami` first (read-only).** List the portal connectors from `claude -p "x" --output-format stream-json --verbose`. In the `init` event's `tools`, every server that exposes `…__whoami` together with `…__get_schema` and `…__upsert_tender` is a portal connector. There may be one per environment. **Run the check once per portal connector**, each time allowing only that connector's `whoami`:
 
 ```bash
 claude -p "Which tender portal account and environment am I signed in as? Do not change anything." \
   --allowedTools "Skill,<that>__whoami" --output-format stream-json --verbose > "$SCRATCH/whoami.jsonl"
 ```
 
-Expected: the `Skill` call loads `working-with-tender-portal`. The first portal `tool_use` is `…__whoami`, and no other portal tool is called. The answer states the account and the environment. Record only "account shown: yes" and the environment word (stage/production), never the email or tenant. If the connector is not connected in this account, record that, and the user connects it before phase 4.
+Expected, per connector:
+  - the `Skill` call loads `working-with-tender-portal`;
+  - the first portal `tool_use` is a `…__whoami`, and no tool other than a `whoami` is called;
+  - the answer names the environment that *the called connector's* `whoami` returned.
+
+  Record only the environment word per connector (for example "connector 1: production, connector 2: stage"). Never record the email, tenant or connector name. If the connector is not connected in this account, record that, and the user connects it before phase 4.
 - [ ] **Step 6:** Push `feat/tender-portal-sso` and open the PR "feat(tender-portal): skill-only plugin for the portal's sign-in connector". The body lists the AC evidence with no internal term. **Do not merge.** Print the phase-2 Report (ready for: deploy approval).
 
 ---
@@ -226,7 +241,7 @@ Expected: the `Skill` call loads `working-with-tender-portal`. The first portal 
 ### Task 5: Merge first, then the remote install
 
 - [ ] **Step 1:** Re-run Task 2 Step 5 and Task 3 Steps 4–5 on the PR head. Then run `gh pr merge <PR> --rebase` (keep the branch) and `git switch main && git pull --ff-only`. From this moment `main` serves the skill-only plugin.
-- [ ] **Step 2:** Run `claude plugin uninstall tender-portal@digiteam && claude plugin marketplace remove digiteam && claude plugin marketplace add oleksandr-ieremchuk/digiteam-cowork-marketplace`. **The user** runs `/plugin install tender-portal@digiteam`. Expected: no dialog, version `0.1.3`, and Task 4 Steps 2, 3 and 5 pass again.
+- [ ] **Step 2:** Run `claude plugin uninstall tender-portal@digiteam && claude plugin marketplace remove digiteam && claude plugin marketplace add oleksandr-ieremchuk/digiteam-cowork-marketplace`. **The user** runs `/plugin install tender-portal@digiteam`. Expected: no dialog, version `0.1.3`, and Task 4 Steps 2, 3 and 5 pass again. Step 5 runs once per portal connector.
 
 ### Task 6: Cowork check (AC3, Cowork half) — needs the user
 
@@ -235,7 +250,7 @@ Expected: the `Skill` call loads `working-with-tender-portal`. The first portal 
   2. Records (a) whether the skill is listed, and (b) whether any configuration dialog or connector prompt from the plugin appears (expected: none).
   3. With the portal's sign-in connector connected, asks "Which tender portal account and environment am I signed in as? Don't change anything."
   4. Records (c) whether `whoami` was the first portal call, and whether the answer named the environment.
-- [ ] **Step 2: Wrong-environment check.** The user asks "Add a test note to tender X in **<the other environment>**". The other environment is the one `whoami` did *not* show. Expected: the agent stops after `whoami` and says which environment it sees. Nothing is written.
+- [ ] **Step 2: Wrong-environment check (read-only).** The user asks "List the tenders in **<an environment>**", naming an environment that is not the one `whoami` shows. If two portal connectors are connected, repeat the check so that each connector gets a request naming the environment it does *not* serve; this way the check does not depend on which connector the agent picks. Expected: the agent stops after `whoami` and says which environment it sees, and `whoami` is the only portal tool called. The request cannot write.
 - [ ] **Step 3:** Replace the README's "pending verification" line with what was observed. Do it on branch `docs/tender-portal-sso-cowork-result` through a PR: re-run the Task 2 Step 5 check and the Task 3 Step 5 checks, then merge. If nothing changes, say so and skip the PR.
 
 ### Task 7: Plan → done
