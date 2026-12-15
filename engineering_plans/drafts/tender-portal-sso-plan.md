@@ -192,11 +192,11 @@ Expected: no assertion error; `marketplace.json:4` and `:1` for each `plugin.jso
 - [ ] **Step 5: Generic-wording, denylist, URL checks.** Every part must print nothing and exit 1, and never echo a term. Save the Python block from `engineering_plans/documented/tender-portal-connector-plan.md` Task 3 Step 6 as `$SCRATCH/deny.py`. It reads `~/.config/digiteam/public-denylist.txt`, prints only file names, and exits 0 on a hit.
 
 ```bash
-grep -rinE "chatrevenue|sasha" plugins/ README.md .claude-plugin/ ; echo "named exit=$?"
+grep -rinE "chatrevenue|sasha" plugins/ README.md ; echo "named exit=$?"   # not .claude-plugin/: the owner email there is public by design
 python "$SCRATCH/deny.py" plugins README.md .claude-plugin \
   design_docs/tender-portal-sso-design.md "engineering_plans/*/tender-portal-sso-plan.md" ; echo "deny exit=$?"
 grep -rnoE 'https?://[^ )"'"'"'>`]+' plugins/tender-portal/ README.md \
-  | grep -vE 'https?://github\.com/oleksandr-ieremchuk/digiteam-cowork-marketplace' ; echo "url exit=$?"
+  | grep -vE 'https?://github\.com/(oleksandr-ieremchuk/digiteam-cowork-marketplace|obra/superpowers-marketplace)' ; echo "url exit=$?"
 git ls-files | grep -F public-denylist ; echo "denylist-untracked exit=$?"
 ```
 
@@ -209,7 +209,7 @@ Expected: all four `exit=1`. On a hit, fix the wording and re-run.
 - [ ] **Step 2:** Run `claude plugin list`. Expected: `tender-portal@digiteam` at `0.1.3`, enabled. Run `claude mcp list`. Expected: **no** `plugin:tender-portal:*` line.
 - [ ] **Step 3:** Re-run the Task 1 Step 3 script. Expected: `present: False` (no `pluginConfigs` for a plugin without `userConfig`).
 - [ ] **Step 4: The user** opens an interactive `claude` and runs `/plugin install tender-portal@digiteam`, or `/plugin` → the installed entry. Expected: no configuration dialog, and `/tender-portal:working-with-tender-portal` is offered. The user records "no dialog: yes/no".
-- [ ] **Step 5: `whoami` first (read-only).** Take the connector's `whoami` tool name from `claude -p "x" --output-format stream-json --verbose` (the `init` event's `tools`, the entry ending in `__whoami`). Then run:
+- [ ] **Step 5: `whoami` first (read-only).** Take the connector's `whoami` tool name from `claude -p "x" --output-format stream-json --verbose` (the `init` event's `tools`: the `…__whoami` of the server that also exposes `…__get_schema` and `…__upsert_tender`; other connectors may have their own `whoami`). Then run:
 
 ```bash
 claude -p "Which tender portal account and environment am I signed in as? Do not change anything." \

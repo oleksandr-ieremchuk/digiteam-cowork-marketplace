@@ -9,7 +9,7 @@
 > directly because `documented` is the stage this repo treats as "no further
 > phases"; it never reached `done`. Its branch `feat/tender-portal-connector` and
 > the other `*tender-portal-connector*` branches are deleted in
-> `tender-portal-sso`'s last task.
+> `tender-portal-sso`'s Task 8, after its documentation merges.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
