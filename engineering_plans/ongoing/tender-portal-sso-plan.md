@@ -79,9 +79,9 @@
 
 **Files:** move this plan `drafts → ongoing`.
 
-- [ ] **Step 1:** Run `git switch main && git pull --ff-only && git switch -c feat/tender-portal-sso`. Then run `git mv engineering_plans/drafts/tender-portal-sso-plan.md engineering_plans/ongoing/` and commit only that move: `plan(tender-portal-sso): drafts → ongoing`.
-- [ ] **Step 2:** Run `claude plugin uninstall tender-portal@digiteam`. Expected: the command succeeds. Keep the directory marketplace `digiteam` for Task 4.
-- [ ] **Step 3: Stale-config check** (names only, never values):
+- [x] **Step 1:** Run `git switch main && git pull --ff-only && git switch -c feat/tender-portal-sso`. Then run `git mv engineering_plans/drafts/tender-portal-sso-plan.md engineering_plans/ongoing/` and commit only that move: `plan(tender-portal-sso): drafts → ongoing`.
+- [x] **Step 2:** Run `claude plugin uninstall tender-portal@digiteam`. Expected: the command succeeds. Keep the directory marketplace `digiteam` for Task 4.
+- [x] **Step 3: Stale-config check** (names only, never values):
 
 ```bash
 python - <<'EOF'
@@ -104,7 +104,7 @@ Expected: `present: False` and an empty list. If the entry survives the uninstal
 
 **Interfaces:** Produces the plugin description string, which Task 3 copies verbatim into `marketplace.json`.
 
-- [ ] **Step 1: Write the content check first.** Save it as `$SCRATCH/sso_check.py`, in the session scratchpad, not the repo. It must fail now.
+- [x] **Step 1: Write the content check first.** Save it as `$SCRATCH/sso_check.py`, in the session scratchpad, not the repo. It must fail now.
 
 ```python
 import json, os, re
@@ -138,12 +138,12 @@ print('content check OK')
 
 Run `python "$SCRATCH/sso_check.py"`. Expected: `AssertionError: .mcp.json present`.
 
-- [ ] **Step 2:** Run `git rm plugins/tender-portal/.mcp.json`. In `plugin.json`, delete the `userConfig` block and set:
+- [x] **Step 2:** Run `git rm plugins/tender-portal/.mcp.json`. In `plugin.json`, delete the `userConfig` block and set:
   - `description`: "Teaches Claude Code and Cowork how to work with a tender portal through the portal's own sign-in connector: check the signed-in account first, then read, create and update tenders, documents, assessments and awards."
   - `keywords`: `["tenders", "portal", "procurement", "skill", "mcp"]`
 
   Keep `name`, `version`, `author`, `repository` and `license` as they are.
-- [ ] **Step 3: Rewrite `SKILL.md`.** Keep the sections that still hold (format first, look before you create, documents, pages, assessments/awards) and change the following.
+- [x] **Step 3: Rewrite `SKILL.md`.** Keep the sections that still hold (format first, look before you create, documents, pages, assessments/awards) and change the following.
   - **Frontmatter `description`:** triggers on the portal's tool names (including `whoami`) and on reading or writing tenders, documents, assessments or awards. Covers "check the signed-in account first". No "access key".
   - **Intro:** the tools come from the portal's own connector, which each person signs in to with their own account. Remove "this plugin's `tender-portal` MCP server".
   - **New §1 "Check who and where you are":** call `whoami` before any other portal tool. Confirm the account and the environment (stage or production) are the ones the user means. Then apply exactly these three cases, one line each, worded so the Step 1 check matches:
@@ -158,7 +158,7 @@ Run `python "$SCRATCH/sso_check.py"`. Expected: `AssertionError: .mcp.json prese
     - `FORBIDDEN` means you have no access to it at all;
     - an authorization failure (sign-in missing or expired) means the user reconnects the portal connector in their client's connector settings;
     - never ask for a password, key or token.
-- [ ] **Step 4: Rewrite `README.md`** in generic words.
+- [x] **Step 4: Rewrite `README.md`** in generic words.
   - What it is: one skill, no MCP server, no settings.
   - **Before you start:** your organization adds the portal's own sign-in connector, and each person connects it with their own account. Do not name the portal.
   - **Install:** the `/plugin marketplace add` and `/plugin install tender-portal@digiteam` lines, with no configuration dialog. Add a line for anyone who installed an earlier build that asked for a URL and key: uninstall and reinstall to drop that configuration.
@@ -166,9 +166,9 @@ Run `python "$SCRATCH/sso_check.py"`. Expected: `AssertionError: .mcp.json prese
   - **Duplicate URLs:** if you also added a server for the same portal by hand (`claude mcp list`), remove it with `claude mcp remove <name>` so the agent uses one connection.
   - **Privacy:** the plugin sends nothing itself; requests go through your portal's connector.
   - Link to the marketplace README.
-- [ ] **Step 5:** If Task 1 Step 3 found a stale entry, add one sentence to the README's reinstall line about removing it. Then run `python "$SCRATCH/sso_check.py"`. Expected: `content check OK`.
-- [ ] **Step 6:** Run `claude plugin validate --strict plugins/tender-portal`. Expected: exit 0, no `⚠` above "Plugin directory checks", and `Provides:` lists only `skills: tender-portal:working-with-tender-portal`, with no `mcpServers` line.
-- [ ] **Step 7:** Commit `feat(tender-portal): skill-only plugin for the portal's sign-in connector`.
+- [x] **Step 5:** If Task 1 Step 3 found a stale entry, add one sentence to the README's reinstall line about removing it. Then run `python "$SCRATCH/sso_check.py"`. Expected: `content check OK`.
+- [x] **Step 6:** Run `claude plugin validate --strict plugins/tender-portal`. Expected: exit 0, no `⚠` above "Plugin directory checks", and `Provides:` lists only `skills: tender-portal:working-with-tender-portal`, with no `mcpServers` line.
+- [x] **Step 7:** Commit `feat(tender-portal): skill-only plugin for the portal's sign-in connector`.
 
 ### Task 3: Marketplace, root README, all checks
 
@@ -176,14 +176,14 @@ Run `python "$SCRATCH/sso_check.py"`. Expected: `AssertionError: .mcp.json prese
 
 **Interfaces:** Consumes Task 2's `description` and `keywords` verbatim.
 
-- [ ] **Step 1:** In `marketplace.json`, give the `tender-portal` entry the same `description` and `keywords` as `plugin.json`. Set `metadata.description` to "DigiTeam plugins for Claude Cowork and Claude Code — multi-repo feature delivery and a tender portal skill."
-- [ ] **Step 2: Root README.**
+- [x] **Step 1:** In `marketplace.json`, give the `tender-portal` entry the same `description` and `keywords` as `plugin.json`. Set `metadata.description` to "DigiTeam plugins for Claude Cowork and Claude Code — multi-repo feature delivery and a tender portal skill."
+- [x] **Step 2: Root README.**
   - Intro: the third plugin, `tender-portal`, teaches either product to use a tender portal through the portal's own sign-in connector.
   - Table row: `Claude Code and Cowork` | `working-with-tender-portal` | "Skill only: checks the signed-in account and environment first, then follows the portal's tool workflow. The connection is the portal's own sign-in connector. See its README."
   - "Connect to Cowork": the portal connector must be connected; link the plugin README.
   - "Connect to Claude Code": the plugin needs no dialog, so either install form works. Drop the "install from inside Claude Code so the dialog can ask" sentence.
   - Leave Versioning as is.
-- [ ] **Step 3: Consistency.** Run this:
+- [x] **Step 3: Consistency.** Run this:
 
 ```bash
 python - <<'EOF'
@@ -198,8 +198,8 @@ grep -niE 'access key|portal_url' README.md .claude-plugin/marketplace.json ; ec
 ```
 
 Expected: no assertion error; `marketplace.json:4` and `:1` for each `plugin.json`; `key-wording exit=1`.
-- [ ] **Step 4: Validate.** For each `p` in `. plugins/delivery-orchestrator plugins/delivery-executor plugins/tender-portal`, run `claude plugin validate --strict "$p"`. Expected: every exit is 0, and no `⚠` outside "Plugin directory checks".
-- [ ] **Step 5: Generic-wording, denylist, URL checks.** Every part must print nothing and exit 1, and never echo a term. Save the Python block from `engineering_plans/documented/tender-portal-connector-plan.md` Task 3 Step 6 as `$SCRATCH/deny.py`. It reads `~/.config/digiteam/public-denylist.txt`, prints only file names, and exits 0 on a hit.
+- [x] **Step 4: Validate.** For each `p` in `. plugins/delivery-orchestrator plugins/delivery-executor plugins/tender-portal`, run `claude plugin validate --strict "$p"`. Expected: every exit is 0, and no `⚠` outside "Plugin directory checks".
+- [x] **Step 5: Generic-wording, denylist, URL checks.** Every part must print nothing and exit 1, and never echo a term. Save the Python block from `engineering_plans/documented/tender-portal-connector-plan.md` Task 3 Step 6 as `$SCRATCH/deny.py`. It reads `~/.config/digiteam/public-denylist.txt`, prints only file names, and exits 0 on a hit.
 
 ```bash
 grep -rinE "chatrevenue|sasha" plugins/ README.md ; echo "named exit=$?"   # not .claude-plugin/: the owner email there is public by design
@@ -211,15 +211,15 @@ git ls-files | grep -F public-denylist ; echo "denylist-untracked exit=$?"
 ```
 
 Expected: all four `exit=1`. On a hit, fix the wording and re-run.
-- [ ] **Step 6:** Commit `chore(tender-portal): skill-only wording in marketplace and README`.
+- [x] **Step 6:** Commit `chore(tender-portal): skill-only wording in marketplace and README`.
 
 ### Task 4: Claude Code install from the working tree (AC3, Claude Code half)
 
-- [ ] **Step 1:** Run `claude plugin marketplace update digiteam && claude plugin install tender-portal@digiteam`. Expected: it installs with no prompt and no `--config` needed.
-- [ ] **Step 2:** Run `claude plugin list`. Expected: `tender-portal@digiteam` at `0.1.3`, enabled. Run `claude mcp list`. Expected: **no** `plugin:tender-portal:*` line.
-- [ ] **Step 3:** Re-run the Task 1 Step 3 script. Expected: `present: False` (no `pluginConfigs` for a plugin without `userConfig`).
+- [x] **Step 1:** Run `claude plugin marketplace update digiteam && claude plugin install tender-portal@digiteam`. Expected: it installs with no prompt and no `--config` needed.
+- [x] **Step 2:** Run `claude plugin list`. Expected: `tender-portal@digiteam` at `0.1.3`, enabled. Run `claude mcp list`. Expected: **no** `plugin:tender-portal:*` line.
+- [x] **Step 3:** Re-run the Task 1 Step 3 script. Expected: `present: False` (no `pluginConfigs` for a plugin without `userConfig`).
 - [ ] **Step 4: The user** opens an interactive `claude` and runs `/plugin install tender-portal@digiteam`, or `/plugin` → the installed entry. Expected: no configuration dialog, and `/tender-portal:working-with-tender-portal` is offered. The user records "no dialog: yes/no".
-- [ ] **Step 5: `whoami` first (read-only).** List the portal connectors from `claude -p "x" --output-format stream-json --verbose`. In the `init` event's `tools`, every server that exposes `…__whoami` together with `…__get_schema` and `…__upsert_tender` is a portal connector. There may be one per environment. **Run the check once per portal connector**, each time allowing only that connector's `whoami`:
+- [x] **Step 5: `whoami` first (read-only).** List the portal connectors from `claude -p "x" --output-format stream-json --verbose`. In the `init` event's `tools`, every server that exposes `…__whoami` together with `…__get_schema` and `…__upsert_tender` is a portal connector. There may be one per environment. **Run the check once per portal connector**, each time allowing only that connector's `whoami`:
 
 ```bash
 claude -p "Which tender portal account and environment am I signed in as? Do not change anything." \
@@ -232,7 +232,7 @@ Expected, per connector:
   - the answer names the environment that *the called connector's* `whoami` returned.
 
   Record only the environment word per connector (for example "connector 1: production, connector 2: stage"). Never record the email, tenant or connector name. If the connector is not connected in this account, record that, and the user connects it before phase 4.
-- [ ] **Step 6:** Push `feat/tender-portal-sso` and open the PR "feat(tender-portal): skill-only plugin for the portal's sign-in connector". The body lists the AC evidence with no internal term. **Do not merge.** Print the phase-2 Report (ready for: deploy approval).
+- [x] **Step 6:** Push `feat/tender-portal-sso` and open the PR "feat(tender-portal): skill-only plugin for the portal's sign-in connector". The body lists the AC evidence with no internal term. **Do not merge.** Print the phase-2 Report (ready for: deploy approval).
 
 ---
 
