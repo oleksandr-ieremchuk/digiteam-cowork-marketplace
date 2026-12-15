@@ -4,8 +4,8 @@ Three Claude plugins. Two of them form one delivery process: Cowork
 orchestrates a feature across repositories and decides the gates; Claude Code
 does everything that touches code and git inside a single repo. The two sides
 talk only through two copy-paste chat blocks — a **HandOff** (Cowork → Code)
-and a **Report** (Code → Cowork). The third, `tender-portal`, connects either
-product to a tender portal's MCP server.
+and a **Report** (Code → Cowork). The third, `tender-portal`, teaches either
+product to use a tender portal through the portal's own sign-in connector.
 
 ```
 Cowork                                  Claude Code
@@ -25,7 +25,7 @@ delivery-orchestrator                   delivery-executor
 |---|---|---|---|
 | `delivery-orchestrator` | Cowork | `orchestrating-delivery` | Locates a feature's phase across all its repos, runs the review gates, emits HandOffs, runs cross-repo integration verification, authors architecture docs. Never touches git. |
 | `delivery-executor` | Claude Code | `executing-delivery-handoff` | Consumes a pasted HandOff, verifies repo + plan stage against the requested phase, runs exactly that phase, keeps the plan-stage folders truthful with `git mv`, prints the Report. |
-| `tender-portal` | Claude Code and Cowork | `working-with-tender-portal` | Connects to a tender portal's remote MCP server with your own URL and access key (asked at install, key kept in the credential store), and teaches the agent the portal's tool workflow. See [its README](plugins/tender-portal/README.md). |
+| `tender-portal` | Claude Code and Cowork | `working-with-tender-portal` | Skill only: checks the signed-in account and environment first, then follows the portal's tool workflow. The connection is the portal's own sign-in connector. See [its README](plugins/tender-portal/README.md). |
 
 ## Connect to Cowork
 
@@ -37,8 +37,8 @@ The `orchestrating-delivery` skill then triggers on phrases like "where are we
 on this feature", "hand this off to Code", "the plan is ready", "approve
 deploy", "run integration verification".
 
-To use the tender portal connector in Cowork, install **`tender-portal`** too;
-whether Cowork connects it directly or needs a custom connector is stated in
+To work with a tender portal in Cowork, install **`tender-portal`** too, and
+make sure the portal's own sign-in connector is connected; see
 [its README](plugins/tender-portal/README.md).
 
 Cowork caches plugin contents: after a new version is pushed here, uninstall and
@@ -58,9 +58,8 @@ claude plugin marketplace add oleksandr-ieremchuk/digiteam-cowork-marketplace
 claude plugin install delivery-executor@digiteam
 ```
 
-For the tender portal connector, install it from inside Claude Code so the
-dialog can ask for the portal URL and access key (the shell command does not
-prompt):
+For the tender portal skill (no configuration dialog, so either form works;
+the connection is the portal's own sign-in connector):
 
 ```
 /plugin install tender-portal@digiteam
