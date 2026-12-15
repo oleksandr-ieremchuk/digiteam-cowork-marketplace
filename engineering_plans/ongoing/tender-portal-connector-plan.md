@@ -1,5 +1,16 @@
 # Tender portal connector plugin (`tender-portal-connector`) Implementation Plan
 
+> **Closed — superseded by `tender-portal-sso` (2026-12-15).** Per that spec's D4
+> (`design_docs/tender-portal-sso-design.md`), this delivery stopped after phase 2
+> and the merge of PR #3: Task 4 Steps 2–5 and Tasks 5–9 were **not run**, and
+> `v0.1.3` was **not tagged** from it. Its key-based plugin content (`.mcp.json`,
+> `userConfig`) is replaced on `main` by `tender-portal-sso` before any tag, so no
+> version ships the shared-key connector. The plan moved `ongoing → documented`
+> directly because `documented` is the stage this repo treats as "no further
+> phases"; it never reached `done`. Its branch `feat/tender-portal-connector` and
+> the other `*tender-portal-connector*` branches are deleted in
+> `tender-portal-sso`'s last task.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Ship `v0.1.3` of the `digiteam` marketplace with a third plugin, `tender-portal`. The plugin connects Claude Code (and Cowork, if Cowork supports it) to a tender portal's remote MCP server, takes the URL and access key from `userConfig`, and carries one skill that teaches the agent how to use the portal's tools.
